@@ -19,6 +19,11 @@
   .btn:hover{background:#f1f5f9;border-color:#cbd5e1}
   .btn:active{transform:translateY(1px)}
   .btn.primary{background:var(--fg);color:#fff;border-color:var(--fg)}
+  .btn.geo{background:#7EFBB3;border-color:#4fd98c;color:#06331d;font-weight:600}
+  .btn.geo:hover{background:#6ae8a2;border-color:#3cc87b}
+  .geo-swatch{display:inline-block;width:11px;height:11px;border-radius:3px;background:#7EFBB3;border:1px solid #4fd98c;vertical-align:-1px;margin:0 2px}
+  .study{border:1px solid var(--border);border-radius:12px;padding:10px;margin-top:10px;background:#fbfdff}
+  .study > .study-head{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
   input[type="number"],input[type="text"],input[type="password"]{padding:8px;border:1px solid var(--border);border-radius:12px;width:100%}
   input[type="number"]:focus,input[type="text"]:focus,input[type="password"]:focus{outline:2px solid #93c5fd;outline-offset:1px}
   .hidden{display:none!important}
@@ -70,7 +75,10 @@
     <div class="grid cols-3">
       <label class="grid" style="gap:4px"><span>Substance name</span><input type="text" id="matName"></label>
       <label class="grid" style="gap:4px"><span>CAS #</span><input type="text" id="matCas" placeholder="for the CompTox lookup"></label>
-      <label class="grid" style="gap:4px"><span>MW (g/mol)</span><input type="number" id="mw" placeholder="required"></label>
+      <div class="grid" style="gap:4px">
+        <label class="grid" style="gap:4px"><span>MW (g/mol)</span><input type="number" id="mw" placeholder="required"></label>
+        <div><button class="btn" type="button" id="btnMwDefault" style="font-size:12px;padding:5px 9px">Use 200 g/mol (unknown MW)</button></div>
+      </div>
     </div>
     <div class="grid" style="gap:4px;margin-top:10px;max-width:440px">
       <span style="font-size:14px">Vapor pressure</span>
@@ -110,6 +118,15 @@
     </div>
   </div>
 
+  <div class="card" style="background:var(--warnbg);border-color:var(--warnbd)">
+    <h2 style="margin-bottom:8px">Before you enter values</h2>
+    <div class="small" style="line-height:1.6">
+      <p style="margin:0 0 8px 0"><b>1. Mixed positive and negative runs.</b> Per <a href="https://doi.org/10.1787/b92879a4-en" target="_blank" rel="noopener noreferrer">OECD TG 497 (adopted 2 July 2026)</a>, para 108: in cases where multiple positive and negative results are available for a given KE-event based test, the geometric mean of the data from the positive tests is used. The unit is the run, not the report: Annex 1 defines an independent run as what TG 442D calls a repetition, and the guideline has no study tier, so every valid run is pooled into a single geometric mean. The combine dialogs do that for you and say so in their output. If you type a value straight into a field instead, make sure the negative runs were excluded first.</p>
+      <p style="margin:0 0 8px 0"><b>2. Unknown molecular weight.</b> Per the same guideline, para 106: in cases where the molecular weight is unknown (mixtures and multi-constituent substances of unknown or variable composition, complex reaction products or biological materials), a default molecular weight of 200 g/mol can be used. Use the "Use 200 g/mol" button above, or enter the KeratinoSens values in µg/mL instead.</p>
+      <p style="margin:0"><b>3. Check which mean your report gives.</b> Lab reports often print the <i>arithmetic</i> mean of replicate runs. The regression DA needs the <i>geometric</i> mean. Do not paste a reported average into these fields without checking which one it is. Enter the individual runs through the <span class="geo-swatch"></span> green <b>Combine replicate runs</b> buttons instead, which take the geometric mean the way the guideline asks, handle multiple studies, and record what went into the value.</p>
+    </div>
+  </div>
+
   <div class="row" style="justify-content:flex-end;margin-bottom:-12px">
     <button class="btn" type="button" id="btnHelp" aria-pressed="false">Show input notes</button>
   </div>
@@ -121,7 +138,7 @@
         <label class="grid" style="gap:4px"><span>Rating (required)</span><select id="ksRating"><option value="">not tested</option><option value="1">1 = positive</option><option value="0">0 = negative</option></select></label>
         <div class="small muted helpnote">As in the ESM3 template: pick 1 (positive; borderline counts as positive) or 0 (negative) for every assay that was run. "Not tested" skips this assay and every model that needs it, even if numbers are typed below.</div>
         <label class="row" style="gap:6px;align-items:flex-start;flex-wrap:nowrap"><input type="checkbox" id="ksInvalid" style="margin-top:3px;flex:0 0 auto"><span class="small">Result is inconclusive or outside the assay's applicability domain (e.g., insoluble)</span></label>
-        <div><button class="btn" type="button" id="btnCombineKS">Combine replicate runs (geometric mean)…</button></div>
+        <div><button class="btn geo" type="button" id="btnCombineKS">Combine replicate runs (geometric mean)…</button></div>
         <label class="grid" style="gap:4px"><span>EC1.5 (µM)</span><input type="number" id="ec15" step="any" placeholder="default 4000"></label>
         <label class="grid" style="gap:4px"><span>EC3.0 (µM) — conc. giving 3-fold induction</span><input type="number" id="ec3" step="any" placeholder="default 4000"></label>
         <label class="grid" style="gap:4px"><span>IC50 (µM)</span><input type="number" id="ic50" step="any" placeholder="default 4000"></label>
@@ -148,7 +165,7 @@
       <div class="grid" style="gap:8px">
         <label class="grid" style="gap:4px"><span>Rating (required)</span><select id="hclatRating"><option value="">not tested</option><option value="1">1 = positive</option><option value="0">0 = negative</option></select></label>
         <label class="row" style="gap:6px;align-items:flex-start;flex-wrap:nowrap"><input type="checkbox" id="hclatInvalid" style="margin-top:3px;flex:0 0 auto"><span class="small">Result is inconclusive or outside the assay's applicability domain (e.g., insoluble)</span></label>
-        <div><button class="btn" type="button" id="btnCombineH">Combine replicate runs (TG 442E)…</button></div>
+        <div><button class="btn geo" type="button" id="btnCombineH">Combine replicate runs (geometric mean)…</button></div>
         <label class="grid" style="gap:4px"><span>CD86 EC150 (µg/mL)</span><input type="number" id="cd86" step="any" placeholder="default 5000"></label>
         <label class="grid" style="gap:4px"><span>CD54 EC200 (µg/mL)</span><input type="number" id="cd54" step="any" placeholder="default 5000"></label>
         <label class="grid" style="gap:4px"><span>CV75 (µg/mL)</span><input type="number" id="cv75" step="any" placeholder="default 5000"></label>
@@ -169,7 +186,7 @@
       <div class="small" style="margin-top:8px;line-height:1.55">
         <p style="margin:0 0 6px 0">The regression-based DA combines the equations below into one finite <b>point of departure (PoD)</b> for quantitative risk assessment. It is a "most likely" approximation of the LLNA EC3, or of the human <b>DSA04</b>, the concentration expected to sensitize 4% of people in a human repeat insult patch test. It is given as a % in a vehicle applied at 25 mg/cm² (like the LLNA) or as a dose per unit area in µg/cm², using the fixed factor 250. Appropriate safety factors for the use situation are applied to the PoD in risk assessment, which is outside the scope of the guideline and of this page.</p>
         <p style="margin:0 0 6px 0"><b>Which equations.</b> At least two tests (two key events) are required. With all three tests, the DA uses EQ5 and EQ5e. With two tests it uses the matching pair: EQ1/EQ1d (KeratinoSens + kDPRA), EQ4/EQ4d (h-CLAT + kDPRA), or EQ6/EQ6d (KeratinoSens + h-CLAT). In each case the <b>lower</b> of the LLNA-trained value and the potency-value-trained value is the PoD (the more conservative one). Equations 5d and 7, shown below from the ESM3 workbook, are not part of the DA. Where a test was run several times, the geometric mean of the individual values is used as the input. If a result is inconclusive or outside the assay's applicability domain (for example, an insoluble test chemical), tick the box under that assay: the calculation still runs, but the PoD is labeled exploratory and a valid-tests-only PoD is shown, since the DA needs at least two valid tests.</p>
-        <p style="margin:0">Source: <a href="https://www.oecd.org/content/dam/oecd/en/events/public-consultations/2025/11/second-commenting-round-on-the-draft-updated-test-guideline-on-defined-approaches-for-skin-sensitisation/draft-updated-test-guideline-497-part-3-regression-model.pdf" target="_blank" rel="noopener noreferrer">draft OECD TG 497, Part 3 "Regression-based defined approach for derivation of a point of departure"</a> (a public-consultation draft, so wording may change).</p>
+        <p style="margin:0">Source: <a href="https://doi.org/10.1787/b92879a4-en" target="_blank" rel="noopener noreferrer">OECD Guideline No. 497, Defined Approaches on Skin Sensitisation (adopted 2 July 2026), Part III section 4.2 and Figure 4.3</a> (the adopted guideline; approved by the Chemicals and Biotechnology Committee 15 June 2026).</p>
       </div>
     </details>
   </div>
@@ -194,7 +211,7 @@
 
   <div class="card">
     <h2>Log this material</h2>
-    <div class="small muted" style="margin-bottom:8px">Builds a running list of materials in this browser, in the same 30 columns as your <code>PoD Log.xlsx</code> (Substance Name through Eq 5e). Nothing is written to any file automatically &mdash; copy the list below and paste it into Excel yourself, starting at the first blank row. The list stays only in this browser (this computer, this browser profile) until you clear it; it is not uploaded anywhere.</div>
+    <div class="small muted" style="margin-bottom:8px">Builds a running list of materials in this browser, in the same 30 columns as your <code>PoD Log.xlsx</code> (Substance Name through Eq 5e), plus four new columns at the right (AE&ndash;AH) holding the geometric-mean breakdown for EC1.5, IC50, CD86 and CD54 in the form <code>FINAL (Study 1 value [B1 v, B2 v], Study 2 value [B3 v, B4 v])</code>, filled whenever the value came from a combine dialog. Nothing is written to any file automatically &mdash; copy the list below and paste it into Excel yourself, starting at the first blank row. The list stays only in this browser (this computer, this browser profile) until you clear it; it is not uploaded anywhere.</div>
     <div class="row">
       <button class="btn primary" type="button" id="btnLogAdd">Add current material to log</button>
       <button class="btn" type="button" id="btnLogCopyAll">Copy log for Excel</button>
@@ -210,7 +227,7 @@
   <footer class="card">
     <div class="small muted">Natsch PoD Calculator — a <a href="https://github.com/maurwhal" target="_blank" rel="noopener noreferrer"><b>Marvelous Maura Model</b></a>. All calculation is client-side; nothing is uploaded anywhere.</div>
     <div class="small muted">Disclaimer: provided for informational purposes. Final scientific interpretation and unit verification against source data remain the responsibility of the user.</div>
-    <div class="small muted" style="margin-top:8px"><b>Sources:</b> Natsch A. et al., <a href="https://doi.org/10.14573/altex.2302081s3" target="_blank" rel="noopener noreferrer">"Integrated Skin Sensitization Assessment Based on OECD Methods (III): Adding Human Data to the Potency Assessment"</a>, ALTEX (Supplementary Material ESM3, the source of every equation on this page) · <a href="https://comptox.epa.gov/dashboard/" target="_blank" rel="noopener noreferrer">US EPA CompTox Chemicals Dashboard</a> via the CTX API (vapor pressure lookup) · <a href="https://www.oecd.org/content/dam/oecd/en/events/public-consultations/2025/11/second-commenting-round-on-the-draft-updated-test-guideline-on-defined-approaches-for-skin-sensitisation/draft-updated-test-guideline-497-part-3-regression-model.pdf" target="_blank" rel="noopener noreferrer">draft OECD TG 497 Part 3 (regression-based DA)</a>, OECD TG 442D and 442E (replicate handling and default values).</div>
+    <div class="small muted" style="margin-top:8px"><b>Sources:</b> Natsch A. et al., <a href="https://doi.org/10.14573/altex.2302081s3" target="_blank" rel="noopener noreferrer">"Integrated Skin Sensitization Assessment Based on OECD Methods (III): Adding Human Data to the Potency Assessment"</a>, ALTEX (Supplementary Material ESM3, the source of every equation on this page) · <a href="https://comptox.epa.gov/dashboard/" target="_blank" rel="noopener noreferrer">US EPA CompTox Chemicals Dashboard</a> via the CTX API (vapor pressure lookup) · <a href="https://doi.org/10.1787/b92879a4-en" target="_blank" rel="noopener noreferrer">OECD Guideline No. 497 (adopted 2 July 2026), Part III section 4.2 (regression-based DA)</a> &middot; Natsch A., <a href="https://doi.org/10.1016/j.yrtph.2026.106080" target="_blank" rel="noopener noreferrer">"The regression based defined approach for skin sensitization potency assessment based on NAM data from OECD accepted tests"</a>, Regul. Toxicol. Pharmacol. 168 (2026) 106080 &middot; OECD TG 442D and 442E (replicate handling and default values).</div>
   </footer>
 </div>
 
@@ -218,16 +235,13 @@
   <div class="card" style="max-width:720px;width:100%;max-height:90vh;overflow-y:auto;box-shadow:0 10px 30px rgba(0,0,0,.25)" role="dialog" aria-modal="true" aria-labelledby="combineKSTitle">
     <h2 id="combineKSTitle" style="margin-bottom:6px">Combine KeratinoSens replicate runs</h2>
     <div class="small muted" style="margin-bottom:8px">Enter each run from the report. Untick a run that is not valid (failed acceptance criteria). Values are in µM as the report prints them; use ND, blank, or &gt;2000 for "not reached". Set each run's call as the report states it (a borderline result counts in its stated direction).</div>
-    <div style="overflow-x:auto"><table style="min-width:520px">
-        <thead><tr><th>Use</th><th>Run</th><th>EC1.5 (µM)</th><th>IC50 (µM)</th><th>Run call</th></tr></thead>
-        <tbody>
-          <tr><td><input type="checkbox" class="ksInc" checked aria-label="include run"></td><td><input type="text" class="ksLbl" value="B1" style="width:64px"></td><td><input type="text" class="ksEc" placeholder="e.g. 1396 or ND" style="width:110px"></td><td><input type="text" class="ksIc" placeholder="e.g. 601 or &gt;2000" style="width:110px"></td><td><select class="ksCall"><option value="" selected>choose…</option><option value="pos">Positive</option><option value="neg">Negative</option></select></td></tr>
-          <tr><td><input type="checkbox" class="ksInc" checked aria-label="include run"></td><td><input type="text" class="ksLbl" value="B2" style="width:64px"></td><td><input type="text" class="ksEc" placeholder="e.g. 1396 or ND" style="width:110px"></td><td><input type="text" class="ksIc" placeholder="e.g. 601 or &gt;2000" style="width:110px"></td><td><select class="ksCall"><option value="" selected>choose…</option><option value="pos">Positive</option><option value="neg">Negative</option></select></td></tr>
-          <tr><td><input type="checkbox" class="ksInc" checked aria-label="include run"></td><td><input type="text" class="ksLbl" value="B3" style="width:64px"></td><td><input type="text" class="ksEc" placeholder="e.g. 1396 or ND" style="width:110px"></td><td><input type="text" class="ksIc" placeholder="e.g. 601 or &gt;2000" style="width:110px"></td><td><select class="ksCall"><option value="" selected>choose…</option><option value="pos">Positive</option><option value="neg">Negative</option></select></td></tr>
-        </tbody></table></div>
-    <label class="row" style="gap:6px;margin-top:10px"><input type="checkbox" id="ksCountDef"><span class="small">Count runs where a value was not reached as the default (4000 µM), instead of leaving those runs out</span></label>
+    <div id="ksStudies"></div>
+    <div class="row" style="margin-top:8px"><button class="btn" type="button" id="ksAddStudy">+ Add another study</button></div>
+    <label class="row" style="gap:6px;margin-top:10px;align-items:flex-start;flex-wrap:nowrap"><input type="checkbox" id="ksPosOnly" style="margin-top:3px;flex:0 0 auto" checked><span class="small"><b>TG 497 para 108:</b> where positive and negative runs are both present, use only the positive runs (untick only as a documented deviation)</span></label>
+    <label class="row" style="gap:6px;margin-top:6px;align-items:flex-start;flex-wrap:nowrap"><input type="checkbox" id="ksNested" style="margin-top:3px;flex:0 0 auto"><span class="small"><b>Deviation:</b> average each study first, then average the study values (nest by study). Off by default: para 108 pools every valid run and TG 497 has no study tier.</span></label>
+    <label class="row" style="gap:6px;margin-top:6px"><input type="checkbox" id="ksCountDef"><span class="small">Count runs where a value was not reached as the default (4000 µM), instead of leaving those runs out</span></label>
     <div id="combineKSOut" class="small" style="margin-top:10px;line-height:1.55"></div>
-    <div class="small muted" style="margin-top:8px"><b>Rules applied (draft OECD TG 497 Part 3, with TG 442D):</b> the DA combines multiple tests of one assay by the <i>geometric mean</i> of the individual values. Every run with a calculated value counts, whatever its call: the default 4000 µM is for when no luciferase induction (EC1.5) or no cytotoxicity (IC50) was observed at all, not for a run that was merely rated negative or borderline (the model was trained with borderline data, and the ESM3 workbook applies the default only to "no induction above threshold"). A run's call only sets the overall rating (majority of the runs, 2 of 3), and two runs that disagree call for a third run (TG 442D). At least two independent runs are expected. Geometric mean = the n-th root of the product of n values. This is for the PoD inputs only, separate from the arithmetic averages used for house-style cells.</div>
+    <div class="small muted" style="margin-top:8px"><b>Rules applied (OECD TG 497, adopted 2 July 2026, with TG 442D):</b> para 108 &mdash; multiple valid and concordant results for one assay are combined by the <i>geometric mean</i> of the individual parameters, and where positive and negative results are both present, the geometric mean of the data from the <i>positive</i> tests is used. The unit is the <i>run</i> (Annex 1: an independent run is what TG 442D calls a repetition), and the guideline has no study tier, so every valid run is pooled into one geometric mean whichever report it came in. The study boxes group runs for data entry and traceability only. Nesting by study changes the answer whenever the studies have unequal run counts, so it is off by default and recorded as a deviation when you switch it on. The default 4000 &micro;M is for when no luciferase induction (EC1.5) or no cytotoxicity (IC50) was observed at all, not for a run that merely has a value you dislike. A run's call also sets the overall rating (majority of the runs, 2 of 3), and two runs that disagree call for a third run (TG 442D). At least two independent runs are expected. Geometric mean = the n-th root of the product of n values. This is for the PoD inputs only, separate from the arithmetic averages used for house-style cells.</div>
     <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" id="combineKSCancel" type="button">Cancel</button><button class="btn primary" id="combineKSApply" type="button" disabled>Apply to calculator</button></div>
   </div>
 </div>
@@ -236,17 +250,14 @@
   <div class="card" style="max-width:740px;width:100%;max-height:90vh;overflow-y:auto;box-shadow:0 10px 30px rgba(0,0,0,.25)" role="dialog" aria-modal="true" aria-labelledby="combineHTitle">
     <h2 id="combineHTitle" style="margin-bottom:6px">Combine h-CLAT replicate runs</h2>
     <div class="small muted" style="margin-bottom:8px">Enter each valid run from the report (untick a run that is invalid). Values are in µg/mL; use ND or blank for "not determined". A value written like &lt;279.1 is used as 279.1. Set each run's call as the report states it (for a borderline result, choose the direction the report uses for that run).</div>
-    <div style="overflow-x:auto"><table style="min-width:540px">
-        <thead><tr><th>Use</th><th>Run</th><th>CD86 EC150</th><th>CD54 EC200</th><th>Run call</th></tr></thead>
-        <tbody>
-          <tr><td><input type="checkbox" class="hInc" checked aria-label="include run"></td><td><input type="text" class="hLbl" value="B1" style="width:64px"></td><td><input type="text" class="hEc150" placeholder="CD86, e.g. 250 or ND" style="width:120px"></td><td><input type="text" class="hEc200" placeholder="CD54, e.g. 453.5 or ND" style="width:130px"></td><td><select class="hCall"><option value="" selected>choose…</option><option value="pos">Positive</option><option value="neg">Negative</option></select></td></tr>
-          <tr><td><input type="checkbox" class="hInc" checked aria-label="include run"></td><td><input type="text" class="hLbl" value="B2" style="width:64px"></td><td><input type="text" class="hEc150" placeholder="CD86, e.g. 250 or ND" style="width:120px"></td><td><input type="text" class="hEc200" placeholder="CD54, e.g. 453.5 or ND" style="width:130px"></td><td><select class="hCall"><option value="" selected>choose…</option><option value="pos">Positive</option><option value="neg">Negative</option></select></td></tr>
-          <tr><td><input type="checkbox" class="hInc" checked aria-label="include run"></td><td><input type="text" class="hLbl" value="B3" style="width:64px"></td><td><input type="text" class="hEc150" placeholder="CD86, e.g. 250 or ND" style="width:120px"></td><td><input type="text" class="hEc200" placeholder="CD54, e.g. 453.5 or ND" style="width:130px"></td><td><select class="hCall"><option value="" selected>choose…</option><option value="pos">Positive</option><option value="neg">Negative</option></select></td></tr>
-        </tbody></table></div>
+    <div id="hStudies"></div>
+    <div class="row" style="margin-top:8px"><button class="btn" type="button" id="hAddStudy">+ Add another study</button></div>
     <label class="grid" style="gap:4px;margin-top:10px;max-width:300px"><span class="small">CV75 (µg/mL) from the dose-finding assay (ND if not determined)</span><input type="text" id="hCv75" placeholder="e.g. 44.1 or ND"></label>
-    <label class="row" style="gap:6px;margin-top:10px"><input type="checkbox" id="hCountDef"><span class="small">Count runs where a value was not calculable as the default (5000 µg/mL), instead of leaving those runs out</span></label>
+    <label class="row" style="gap:6px;margin-top:10px;align-items:flex-start;flex-wrap:nowrap"><input type="checkbox" id="hPosOnly" style="margin-top:3px;flex:0 0 auto" checked><span class="small"><b>TG 497 para 108:</b> where positive and negative runs are both present, use only the positive runs (untick only as a documented deviation)</span></label>
+    <label class="row" style="gap:6px;margin-top:6px;align-items:flex-start;flex-wrap:nowrap"><input type="checkbox" id="hNested" style="margin-top:3px;flex:0 0 auto"><span class="small"><b>Deviation:</b> average each study first, then average the study values (nest by study). Off by default: para 108 pools every valid run and TG 497 has no study tier.</span></label>
+    <label class="row" style="gap:6px;margin-top:6px"><input type="checkbox" id="hCountDef"><span class="small">Count runs where a value was not calculable as the default (5000 µg/mL), instead of leaving those runs out</span></label>
     <div id="combineHOut" class="small" style="margin-top:10px;line-height:1.55"></div>
-    <div class="small muted" style="margin-top:8px"><b>Rules applied (draft OECD TG 497 Part 3, with TG 442E):</b> the DA combines multiple tests of one assay by the <i>geometric mean</i> of the individual values (TG 442E's own reporting rule is the median, but the DA does not call for it). Every run with a calculated EC150 or EC200 counts, whatever its call; the ESM3 default 5000 µg/mL is for when no change in the marker was observed (value not calculable), or a CV75 that was not determined. A run's call only sets the overall rating: the majority of the runs (2 of 3), with a third run needed when the first two disagree. No rule exists for combining CV75 across runs, so enter the report's single value. This is for the PoD inputs only.</div>
+    <div class="small muted" style="margin-top:8px"><b>Rules applied (OECD TG 497, adopted 2 July 2026, with TG 442E):</b> para 108 &mdash; multiple results for one assay are combined by the <i>geometric mean</i> of the individual parameters, and where positive and negative results are both present, the geometric mean of the data from the <i>positive</i> tests is used. (TG 442E's own reporting rule is the median, but the DA does not call for it.) The unit is the <i>run</i> (Annex 1: an independent run is what TG 442D calls a repetition), and the guideline has no study tier, so every valid run is pooled into one geometric mean whichever report it came in. The study boxes group runs for data entry and traceability only. Nesting by study changes the answer whenever the studies have unequal run counts, so it is off by default and recorded as a deviation when you switch it on. The ESM3 default 5000 &micro;g/mL is for when no change in the marker was observed (value not calculable), or a CV75 that was not determined. A run's call also sets the overall rating: the majority of the runs (2 of 3), with a third run needed when the first two disagree. No rule exists for combining CV75 across runs, so enter the report's single value. This is for the PoD inputs only.</div>
     <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" id="combineHCancel" type="button">Cancel</button><button class="btn primary" id="combineHApply" type="button" disabled>Apply to calculator</button></div>
   </div>
 </div>
@@ -372,7 +383,7 @@ const PV_ROWS = [
 ];
 
 
-// ---------- Regression-based DA: pick the equations and take the lower value (draft OECD TG 497 Part 3, Figure 4.2.1) ----------
+// ---------- Regression-based DA: pick the equations and take the lower value (OECD TG 497 adopted 2 July 2026, Figure 4.3) ----------
 const DA_PAIRS = [
   { llna: 'eq5', pv: 'eq5e', label: 'all three tests (kDPRA + KeratinoSens + h-CLAT)', names: 'EQ5 / EQ5e', tests: ['kdpra', 'ks', 'hclat'] },
   { llna: 'eq1', pv: 'eq1d', label: 'KeratinoSens + kDPRA', names: 'EQ1 / EQ1d', tests: ['ks', 'kdpra'] },
@@ -545,6 +556,7 @@ document.getElementById('btnReset').onclick = ()=>{
   document.getElementById('comptoxSources').classList.add('hidden');
   document.getElementById('comptoxStatus').textContent='';
   mwSource = 'manual'; vpSource = 'manual';
+  if (typeof resetCombineDialogs === 'function') resetCombineDialogs();
   update();
 };
 
@@ -702,6 +714,8 @@ document.getElementById('btnEpiSuite').onclick = ()=> lookupVp('episuite');
 //  H Rating (KS) | I Inconclusive? | J EC1.5 (uM) | K EC3.0 (uM) | L IC50 (uM) | M log kmax |
 //  N Inconclusive? (kDPRA) | O Rating (h-CLAT) | P Inconclusive? | Q CD86 EC150 | R CD54 EC200 |
 //  S CV75 | T PoD (ug/cm2) | U-Y Eq 1,4,5,6,7 (LLNA, ug/cm2) | Z-AD Eq 1d,4d,5d,6d,5e (PV, ug/cm2)
+//  AE-AH combine detail for EC1.5, IC50, CD86, CD54 (new: nested geometric-mean provenance;
+//  numeric columns above stay numeric, so add four headers at the right of the sheet)
 const LOG_KEY = 'skinsens_pod_log_v1';
 let mwSource = 'manual', vpSource = 'manual';
 
@@ -731,6 +745,7 @@ function collectRow(){
     podCell,
     eqCell(eqs, 'eq1'), eqCell(eqs, 'eq4'), eqCell(eqs, 'eq5'), eqCell(eqs, 'eq6'), eqCell(eqs, 'eq7'),
     eqCell(eqs, 'eq1d'), eqCell(eqs, 'eq4d'), eqCell(eqs, 'eq5d'), eqCell(eqs, 'eq6d'), eqCell(eqs, 'eq5e'),
+    COMBINE_PROV.ec15, COMBINE_PROV.ic50, COMBINE_PROV.cd86, COMBINE_PROV.cd54,
   ];
 }
 
@@ -801,8 +816,13 @@ document.getElementById('mw').addEventListener('input', ()=>{ mwSource = 'manual
 document.getElementById('vp').addEventListener('input', ()=>{ vpSource = 'manual'; });
 
 
-// ---------- Combine KeratinoSens replicate runs (OECD TG 442D rules) ----------
+// ---------- Combine replicate runs: OECD TG 497 (adopted 2 July 2026) para 108, with TG 442D / 442E ----------
+// Two levels: runs are grouped into studies. Each study is combined by the geometric mean of its
+// runs, then the study values are combined by the geometric mean into the final value.
+// Para 108: where positive and negative results are both available for one assay, the geometric
+// mean of the data from the POSITIVE tests is used. Applied at both levels.
 const KS_DEFAULT_UM = 4000;
+const HCLAT_DEFAULT = 5000;
 
 function parseRunValue(text){
   const t = String(text == null ? '' : text).trim().toLowerCase();
@@ -815,85 +835,280 @@ function parseRunValue(text){
 function geoMean(values){
   return Math.exp(values.reduce((a, v) => a + Math.log(v), 0) / values.length);
 }
+const fmtNum = v => String(Number(Number(v).toPrecision(5)));
 
-// Combine one parameter across runs: geometric mean of the calculable values (draft TG 497 Part 3).
-// A run's call (positive/negative) does NOT decide which values count; the default is only for a value
-// that could not be calculated (no induction / no cytotoxicity observed).
-function combineParam(inc, getter, def, name, unit, countDefaults, notes){
-  const got = inc.map(getter);
-  const vals = got.filter(g => g.kind === 'num').map(g => g.val);
-  const missing = got.length - vals.length;
-  if (!vals.length) return { v: def, why: 'not calculable in any run (no induction or cytotoxicity observed), so the ESM3 default ' + def + ' ' + unit };
-  const list = vals.slice();
-  if (countDefaults) for (let i = 0; i < missing; i++) list.push(def);
-  if (missing && !countDefaults) notes.push(name + ' was not calculable in ' + missing + ' of ' + inc.length + ' run(s), so those runs were left out of the mean (tick the box below to count them as the default ' + def + ' ' + unit + ' instead). The guideline does not specify this case, so check it.');
-  const why = (list.length === 1 ? 'the only calculable value' : 'geometric mean of ' + list.join(', ')) + (countDefaults && missing ? ' (' + missing + ' run(s) with no value counted as the default ' + def + ' ' + unit + ')' : '');
-  return { v: list.length === 1 ? list[0] : geoMean(list), why: why };
-}
-
-// runs: [{ use, label, ec15: {kind,val}, ic50: {kind,val}, call: 'pos'|'neg' }]
-function combineKS(runs, opts){
-  const notes = [], errors = [];
-  const inc = runs.filter(r => r.use);
-  const n = inc.length;
-  if (n === 0) return { errors: ['Tick at least one run.'], notes: notes };
-  inc.forEach(r => { if (r.call === '') errors.push(r.label + ': choose Positive or Negative for this run.'); });
-  inc.forEach(r => { if (r.ec15.kind === 'bad') errors.push(r.label + ': EC1.5 is not a number.'); if (r.ic50.kind === 'bad') errors.push(r.label + ': IC50 is not a number.'); });
-  if (errors.length) return { errors: errors, notes: notes };
-
-  const pos = inc.filter(r => r.call === 'pos');
-  let overall;
-  if (n === 1){ overall = pos.length ? 'pos' : 'neg'; notes.push('Only one run: TG 442D expects at least two independent runs.'); }
-  else if (n === 2){ overall = pos.length === 2 ? 'pos' : (pos.length === 0 ? 'neg' : 'discordant'); }
-  else {
-    overall = pos.length * 3 >= n * 2 ? 'pos' : 'neg';
-    if (n > 3) notes.push('TG 442D describes 2 or 3 runs; used a 2-of-3 style majority for ' + n + ' runs.');
+// Para 108 at run level, inside one study.
+function para108Runs(runs, posOnly, notes, scope){
+  const pos = runs.filter(r => r.call === 'pos');
+  const neg = runs.filter(r => r.call === 'neg');
+  if (!pos.length || !neg.length) return runs;
+  if (posOnly){
+    notes.push(scope + ': positive and negative runs are both present, so the ' + neg.length + ' negative run(s) are left out of the mean (TG 497 para 108).');
+    return pos;
   }
-  if (overall === 'discordant') return { overall: overall, errors: ['The two runs disagree (one positive, one negative). TG 442D calls for a third independent run before an overall result can be given.'], notes: notes };
-
-  const cd = !!(opts && opts.countDefaults);
-  const e = combineParam(inc, r => r.ec15, KS_DEFAULT_UM, 'EC1.5', 'µM', cd, notes);
-  const ic = combineParam(inc, r => r.ic50, KS_DEFAULT_UM, 'IC50', 'µM', cd, notes);
-  return { overall: overall, rating: overall === 'pos' ? 1 : 0, ec15: e.v, ec15Note: e.why, ic50: ic.v, ic50Note: ic.why, notes: notes, errors: errors };
+  notes.push(scope + ': TG 497 para 108 asks for the positive runs only when positive and negative results are both present. That rule is switched off, so every run is included — record this as a deviation.');
+  return runs;
 }
 
+// Combine one parameter over a flat list of runs.
+function combineValues(runs, getter, def, name, unit, countDefaults, notes, scope){
+  const got = runs.map(r => ({ label: r.label, g: getter(r) }));
+  const have = got.filter(x => x.g.kind === 'num');
+  const missing = got.length - have.length;
+  if (!have.length) return { v: def, why: 'not calculable in any run (no induction or cytotoxicity observed), so the default ' + def + ' ' + unit, detail: ['all ND → ' + def] };
+  const list = have.map(x => x.g.val);
+  const detail = have.map(x => x.label + ' ' + fmtNum(x.g.val));
+  if (countDefaults){ for (let i = 0; i < missing; i++){ list.push(def); detail.push('ND ' + def); } }
+  else if (missing) notes.push(name + ' was not calculable in ' + missing + ' of ' + got.length + ' run(s) in ' + scope + ', so those runs were left out of the mean (tick the default box to count them as ' + def + ' ' + unit + ' instead). The guideline does not specify this case, so check it.');
+  const v = list.length === 1 ? list[0] : geoMean(list);
+  return { v: v, why: (list.length === 1 ? 'the only calculable value' : 'geometric mean of ' + list.map(fmtNum).join(', ')), detail: detail };
+}
+
+// Two-level combine across studies. studies: [{label, runs:[...]}] with runs already filtered to .use
+// TG 497 para 108 pools every valid RUN; the guideline has no study tier (Annex 1 defines a
+// run as an independent repetition, == 442D's "repetition"). Flat pooling is therefore the
+// default. Nesting by study is available as an explicitly recorded deviation.
+function combineStudies(studies, getter, def, name, unit, opts, notes){
+  return opts.nested ? combineNested(studies, getter, def, name, unit, opts, notes)
+                     : combineFlat(studies, getter, def, name, unit, opts, notes);
+}
+
+function perStudyValues(studies, getter, def, name, unit, opts, notes){
+  return studies.map(st => {
+    const used = para108Runs(st.runs, opts.posOnly, [], name + ' / ' + st.label);
+    const res = combineValues(used, getter, def, name, unit, opts.countDefaults, [], st.label);
+    return { label: st.label, v: res.v, why: res.why, detail: res.detail, anyPos: used.some(r => r.call === 'pos') };
+  });
+}
+
+// Default: one geometric mean over every valid run, whichever report it came in.
+function combineFlat(studies, getter, def, name, unit, opts, notes){
+  const multi = studies.length > 1;
+  const all = studies.reduce((a, st) => a.concat(st.runs.map(r => Object.assign({}, r, { study: st.label }))), []);
+  const used = para108Runs(all, opts.posOnly, notes, name);
+  const res = combineValues(used, getter, def, name, unit, opts.countDefaults, notes, multi ? 'all studies pooled' : studies[0].label);
+  const byStudy = studies.map(st => {
+    const d = used.filter(r => r.study === st.label).map(r => { const g = getter(r); return r.label + ' ' + (g.kind === 'num' ? fmtNum(g.val) : 'ND'); });
+    return d.length ? st.label + ': ' + d.join(', ') : null;
+  }).filter(Boolean);
+  const n = used.length;
+  const prov = fmtNum(res.v) + ' (geomean, n=' + n + (multi ? ', ' + studies.length + ' studies pooled' : '') + ') [' + (byStudy.join('; ') || res.detail.join(', ')) + ']';
+  return { v: res.v, why: res.why + ' (n=' + n + ' run' + (n === 1 ? '' : 's') + (multi ? ' pooled across ' + studies.length + ' studies' : '') + ')',
+           per: perStudyValues(studies, getter, def, name, unit, opts, notes), prov: prov, flat: true, n: n };
+}
+
+// Deviation: geometric mean within each study, then across the study values.
+function combineNested(studies, getter, def, name, unit, opts, notes){
+  const per = studies.map(st => {
+    const used = para108Runs(st.runs, opts.posOnly, notes, name + ' / ' + st.label);
+    const res = combineValues(used, getter, def, name, unit, opts.countDefaults, notes, st.label);
+    return { label: st.label, v: res.v, why: res.why, detail: res.detail, anyPos: used.some(r => r.call === 'pos') };
+  });
+  if (per.length === 1) return { v: per[0].v, why: per[0].why, per: per, prov: fmtNum(per[0].v) + ' [' + per[0].detail.join(', ') + ']', flat: false };
+
+  let use = per;
+  const posS = per.filter(s => s.anyPos), negS = per.filter(s => !s.anyPos);
+  if (posS.length && negS.length){
+    if (opts.posOnly){
+      notes.push(name + ': ' + negS.length + ' study/studies with no positive run left out of the across-study mean (TG 497 para 108).');
+      use = posS;
+    } else {
+      notes.push(name + ': studies disagree and the para 108 rule is switched off, so every study is included — record this as a deviation.');
+    }
+  }
+  const v = use.length === 1 ? use[0].v : geoMean(use.map(s => s.v));
+  const why = use.length === 1
+    ? 'the only study used (' + use[0].label + '): ' + use[0].why
+    : 'geometric mean of the ' + use.length + ' study values (' + use.map(s => fmtNum(s.v)).join(', ') + ')';
+  const prov = fmtNum(v) + ' NESTED-BY-STUDY (deviation from TG 497 para 108) (' + use.map(s => s.label + ' ' + fmtNum(s.v) + ' [' + s.detail.join(', ') + ']').join(', ') + ')';
+  return { v: v, why: why + ' [nested: a deviation from para 108, which pools runs]', per: per, prov: prov, flat: false };
+}
+
+// Overall call for one study, then across studies.
+function studyCall(runs, tg, notes, scope){
+  const pos = runs.filter(r => r.call === 'pos');
+  const n = runs.length;
+  if (n === 1){ notes.push(scope + ': only one run — ' + tg + ' expects at least two independent runs.'); return pos.length ? 'pos' : 'neg'; }
+  if (n === 2) return pos.length === 2 ? 'pos' : (pos.length === 0 ? 'neg' : 'discordant');
+  if (n > 3) notes.push(scope + ': ' + tg + ' describes 2 or 3 runs; used a 2-of-3 style majority for ' + n + ' runs.');
+  return pos.length * 3 >= n * 2 ? 'pos' : 'neg';
+}
+function overallCall(studies, tg, notes){
+  const calls = studies.map(st => ({ label: st.label, call: studyCall(st.runs, tg, notes, st.label) }));
+  const bad = calls.filter(c => c.call === 'discordant');
+  if (bad.length) return { overall: 'discordant', errors: [bad.map(c => c.label).join(', ') + ': the two runs disagree (one positive, one negative). ' + tg + ' calls for a third independent run before an overall result can be given.'] };
+  const pos = calls.filter(c => c.call === 'pos');
+  if (calls.length > 1 && pos.length && pos.length < calls.length) notes.push('Studies disagree (' + pos.length + ' of ' + calls.length + ' positive). The material is rated positive, and para 108 means only the positive studies feed the values.');
+  return { overall: pos.length ? 'pos' : 'neg', errors: [] };
+}
+
+function validateStudies(studies, fields, tg){
+  const errors = [];
+  const total = studies.reduce((a, st) => a + st.runs.length, 0);
+  if (!studies.length || total === 0) return ['Enter at least one run.'];
+  studies.forEach(st => {
+    if (!st.runs.length) errors.push(st.label + ': no runs are ticked.');
+    st.runs.forEach(r => {
+      if (r.call === '') errors.push(st.label + ' / ' + r.label + ': choose Positive or Negative for this run.');
+      fields.forEach(f => { if (r[f.key].kind === 'bad') errors.push(st.label + ' / ' + r.label + ': ' + f.name + ' is not a number.'); });
+    });
+  });
+  return errors;
+}
+
+function combineKS(studies, opts){
+  const notes = [];
+  const errors = validateStudies(studies, [{ key: 'ec15', name: 'EC1.5' }, { key: 'ic50', name: 'IC50' }], 'TG 442D');
+  if (errors.length) return { errors: errors, notes: notes };
+  const oc = overallCall(studies, 'TG 442D', notes);
+  if (oc.overall === 'discordant') return { overall: 'discordant', errors: oc.errors, notes: notes };
+  const e = combineStudies(studies, r => r.ec15, KS_DEFAULT_UM, 'EC1.5', 'µM', opts, notes);
+  const ic = combineStudies(studies, r => r.ic50, KS_DEFAULT_UM, 'IC50', 'µM', opts, notes);
+  return { overall: oc.overall, rating: oc.overall === 'pos' ? 1 : 0,
+           ec15: e.v, ec15Note: e.why, ec15Prov: e.prov, ec15Per: e.per,
+           ic50: ic.v, ic50Note: ic.why, ic50Prov: ic.prov, ic50Per: ic.per,
+           notes: notes, errors: [] };
+}
+
+function combineHCLAT(studies, cv75, opts){
+  const notes = [];
+  const errors = validateStudies(studies, [{ key: 'ec150', name: 'CD86 EC150' }, { key: 'ec200', name: 'CD54 EC200' }], 'TG 442E');
+  if (cv75.kind === 'bad') errors.push('CV75 is not a number.');
+  if (errors.length) return { errors: errors, notes: notes };
+  const oc = overallCall(studies, 'TG 442E', notes);
+  if (oc.overall === 'discordant') return { overall: 'discordant', errors: oc.errors, notes: notes };
+  const flat = studies.reduce((a, st) => a.concat(st.runs), []);
+  if (flat.some(r => (r.ec150.kind === 'num' && r.ec150.lt) || (r.ec200.kind === 'num' && r.ec200.lt))) notes.push('A "<" value was used as its number; the true value is lower.');
+  const c86 = combineStudies(studies, r => r.ec150, HCLAT_DEFAULT, 'CD86 EC150', 'µg/mL', opts, notes);
+  const c54 = combineStudies(studies, r => r.ec200, HCLAT_DEFAULT, 'CD54 EC200', 'µg/mL', opts, notes);
+  let cv, cvWhy;
+  if (cv75.kind === 'num'){ cv = cv75.val; cvWhy = 'as reported' + (cv75.lt ? ' (a "<" value used as its number)' : ''); }
+  else { cv = HCLAT_DEFAULT; cvWhy = 'not determined, so the ESM3 default ' + HCLAT_DEFAULT + ' µg/mL'; }
+  return { overall: oc.overall, rating: oc.overall === 'pos' ? 1 : 0,
+           cd86: c86.v, cd86Why: c86.why, cd86Prov: c86.prov,
+           cd54: c54.v, cd54Why: c54.why, cd54Prov: c54.prov,
+           cv75: cv, cv75Why: cvWhy, notes: notes, errors: [] };
+}
+
+// ---------- Provenance captured for the material log ----------
+const COMBINE_PROV = { ec15: '', ic50: '', cd86: '', cd54: '' };
+// Reset: clear the recorded provenance and rebuild both combine dialogs empty.
+const COMBINE_RESETTERS = [];
+function resetCombineDialogs(){
+  Object.keys(COMBINE_PROV).forEach(k => { COMBINE_PROV[k] = ''; });
+  COMBINE_RESETTERS.forEach(fn => fn());
+}
+let provWriting = false;
+function clearProv(keys){ if (!provWriting) keys.forEach(k => { COMBINE_PROV[k] = ''; }); }
+
+// ---------- Shared study-group UI ----------
+function buildStudyUI(cfg){
+  const host = document.getElementById(cfg.hostId);
+  let seq = 0;
+  function runRow(studyEl, label){
+    const tr = document.createElement('tr');
+    tr.innerHTML = '<td><input type="checkbox" class="runInc" checked aria-label="include run"></td>'
+      + '<td><input type="text" class="runLbl" value="' + label + '" style="width:62px"></td>'
+      + cfg.cols.map(c => '<td><input type="text" class="' + c.cls + '" placeholder="' + c.ph + '" style="width:' + c.w + 'px"></td>').join('')
+      + '<td><select class="runCall"><option value="" selected>choose…</option><option value="pos">Positive</option><option value="neg">Negative</option></select></td>'
+      + '<td><button class="btn" type="button" style="padding:3px 8px;font-size:12px" title="remove this run">&times;</button></td>';
+    tr.querySelector('td:last-child button').onclick = ()=>{
+      const body = tr.parentNode;
+      if (body.querySelectorAll('tr').length > 1){ tr.remove(); cfg.onChange(); }
+    };
+    return tr;
+  }
+  function addStudy(silent){
+    seq += 1;
+    const el = document.createElement('div');
+    el.className = 'study';
+    el.innerHTML = '<div class="study-head"><b class="small">Study</b>'
+      + '<input type="text" class="studyLbl" value="Study ' + seq + '" style="width:150px">'
+      + '<span style="flex:1"></span>'
+      + '<button class="btn addRun" type="button" style="padding:4px 9px;font-size:12px">+ Add run</button>'
+      + '<button class="btn delStudy" type="button" style="padding:4px 9px;font-size:12px">Remove study</button></div>'
+      + '<div style="overflow-x:auto"><table style="min-width:' + cfg.minWidth + 'px"><thead><tr><th>Use</th><th>Run</th>'
+      + cfg.cols.map(c => '<th>' + c.th + '</th>').join('')
+      + '<th>Run call</th><th></th></tr></thead><tbody></tbody></table></div>'
+      + '<div class="small muted studyOut" style="margin-top:6px"></div>';
+    const body = el.querySelector('tbody');
+    ['B1', 'B2', 'B3'].forEach(l => body.appendChild(runRow(el, l)));
+    el.querySelector('.addRun').onclick = ()=>{ body.appendChild(runRow(el, 'B' + (body.querySelectorAll('tr').length + 1))); cfg.onChange(); };
+    el.querySelector('.delStudy').onclick = ()=>{
+      if (host.querySelectorAll('.study').length > 1){ el.remove(); chrome(); cfg.onChange(); }
+    };
+    host.appendChild(el);
+    chrome();
+    if (silent !== true) cfg.onChange();
+  }
+  function chrome(){
+    const studies = host.querySelectorAll('.study');
+    studies.forEach(s => { s.querySelector('.delStudy').disabled = studies.length === 1; });
+  }
+  function read(){
+    return Array.from(host.querySelectorAll('.study')).map(el => {
+      const label = el.querySelector('.studyLbl').value || 'Study';
+      const runs = Array.from(el.querySelectorAll('tbody tr')).map(tr => {
+        const o = { use: tr.querySelector('.runInc').checked, label: tr.querySelector('.runLbl').value || 'run', call: tr.querySelector('.runCall').value };
+        let blank = true;
+        cfg.cols.forEach(c => { const raw = tr.querySelector('.' + c.cls).value; if (raw.trim() !== '') blank = false; o[c.key] = parseRunValue(raw); });
+        o.empty = blank;
+        return o;
+      }).filter(r => !r.empty || r.call !== '').filter(r => r.use);
+      return { el: el, label: label, runs: runs };
+    }).filter(st => st.runs.length || host.querySelectorAll('.study').length === 1);
+  }
+  document.getElementById(cfg.addBtnId).onclick = ()=> addStudy(false);
+  addStudy(true);   // first study is built before the caller's `ui` binding exists, so do not fire onChange here
+  COMBINE_RESETTERS.push(()=>{ host.innerHTML = ''; seq = 0; addStudy(true); });
+  return { read: read, host: host };
+}
+
+// ---------- KeratinoSens dialog ----------
 (function(){
   const dlg = document.getElementById('combineKS');
   const out = document.getElementById('combineKSOut');
   const applyBtn = document.getElementById('combineKSApply');
-  const rows = Array.from(dlg.querySelectorAll('tbody tr'));
   let last = null;
-  const fmt4 = v => Number(Number(v).toPrecision(5));
-
-  function readRuns(){
-    return rows.map(tr => ({
-      use: tr.querySelector('.ksInc').checked,
-      label: tr.querySelector('.ksLbl').value || 'run',
-      ec15: parseRunValue(tr.querySelector('.ksEc').value),
-      ic50: parseRunValue(tr.querySelector('.ksIc').value),
-      call: tr.querySelector('.ksCall').value,
-      empty: tr.querySelector('.ksEc').value.trim() === '' && tr.querySelector('.ksIc').value.trim() === '',
-    })).filter(r => !r.empty || r.call !== '');
-  }
+  const ui = buildStudyUI({
+    hostId: 'ksStudies', addBtnId: 'ksAddStudy', minWidth: 560,
+    cols: [{ cls: 'ksEc', key: 'ec15', th: 'EC1.5 (µM)', ph: 'e.g. 1396 or ND', w: 108 },
+           { cls: 'ksIc', key: 'ic50', th: 'IC50 (µM)', ph: 'e.g. 601 or >2000', w: 108 }],
+    onChange: ()=> refresh(),
+  });
   function refresh(){
-    const runs = readRuns();
+    const studies = ui.read();
     last = null; applyBtn.disabled = true;
-    if (!runs.length){ out.textContent = 'Enter at least one run.'; return; }
-    const r = combineKS(runs, { countDefaults: document.getElementById('ksCountDef').checked });
+    const opts = { countDefaults: document.getElementById('ksCountDef').checked, posOnly: document.getElementById('ksPosOnly').checked, nested: document.getElementById('ksNested').checked };
+    const r = combineKS(studies, opts);
     const parts = [];
-    if (r.errors && r.errors.length) parts.push('<div style="color:var(--bad)"><b>' + r.errors.map(esc).join(' ') + '</b></div>');
+    if (r.errors && r.errors.length){
+      const soft = r.errors.length === 1 && r.errors[0] === 'Enter at least one run.';
+      parts.push(soft ? '<div class="muted">' + esc(r.errors[0]) + '</div>'
+                      : '<div style="color:var(--bad)"><b>' + r.errors.map(esc).join(' ') + '</b></div>');
+    }
     if (r.ec15 != null){
       parts.push('<div><b>Overall call:</b> ' + (r.rating === 1 ? 'Positive (rating 1)' : 'Negative (rating 0)') + '</div>');
-      parts.push('<div><b>EC1.5 = ' + fmt4(r.ec15) + ' µM</b> &mdash; ' + esc(r.ec15Note) + '</div>');
-      parts.push('<div><b>IC50 = ' + fmt4(r.ic50) + ' µM</b> &mdash; ' + esc(r.ic50Note) + '</div>');
+      parts.push('<div><b>EC1.5 = ' + fmtNum(r.ec15) + ' µM</b> &mdash; ' + esc(r.ec15Note) + '</div>');
+      parts.push('<div><b>IC50 = ' + fmtNum(r.ic50) + ' µM</b> &mdash; ' + esc(r.ic50Note) + '</div>');
+      if (studies.length > 1){
+        const tag = document.getElementById('ksNested').checked ? '' : ' (shown for reference only; the value above pools every run)';
+        parts.push('<div class="muted" style="margin-top:4px">Per study &mdash; EC1.5: ' + r.ec15Per.map(s => esc(s.label) + ' ' + fmtNum(s.v)).join('; ') + esc(tag) + '</div>');
+        parts.push('<div class="muted">Per study &mdash; IC50: ' + r.ic50Per.map(s => esc(s.label) + ' ' + fmtNum(s.v)).join('; ') + '</div>');
+      }
       last = r; applyBtn.disabled = false;
     }
     (r.notes || []).forEach(nt => parts.push('<div style="color:var(--warn)">' + esc(nt) + '</div>'));
     out.innerHTML = parts.join('');
+    Array.from(document.getElementById('ksStudies').querySelectorAll('.study')).forEach((el, i)=>{
+      const o = el.querySelector('.studyOut');
+      if (!o) return;
+      const p = r.ec15Per && r.ec15Per[i], q = r.ic50Per && r.ic50Per[i];
+      o.textContent = (p && q) ? ('This study: EC1.5 ' + fmtNum(p.v) + ' µM, IC50 ' + fmtNum(q.v) + ' µM') : '';
+    });
   }
-  function open(){ dlg.classList.remove('hidden'); refresh(); }
   function close(){ dlg.classList.add('hidden'); }
-  document.getElementById('btnCombineKS').onclick = open;
+  document.getElementById('btnCombineKS').onclick = ()=>{ dlg.classList.remove('hidden'); refresh(); };
   document.getElementById('combineKSCancel').onclick = close;
   dlg.addEventListener('click', e=>{ if (e.target === dlg) close(); });
   document.addEventListener('keydown', e=>{ if (e.key === 'Escape') close(); });
@@ -901,92 +1116,52 @@ function combineKS(runs, opts){
   dlg.addEventListener('change', refresh);
   applyBtn.onclick = ()=>{
     if (!last) return;
-    setVal('ec15', fmt4(last.ec15)); setVal('ic50', fmt4(last.ic50));
+    provWriting = true;
+    setVal('ec15', fmtNum(last.ec15)); setVal('ic50', fmtNum(last.ic50));
     setVal('ec15ppm', null); setVal('ic50ppm', null);
     document.getElementById('ksRating').value = String(last.rating);
+    COMBINE_PROV.ec15 = last.ec15Prov; COMBINE_PROV.ic50 = last.ic50Prov;
+    provWriting = false;
     close(); update();
   };
 })();
 
-// ---------- Combine h-CLAT replicate runs (OECD TG 442E rules) ----------
-const HCLAT_DEFAULT = 5000;
-
-function medianVals(values){
-  const a = values.slice().sort((x, y) => x - y), n = a.length;
-  return n % 2 ? a[(n - 1) / 2] : (a[n / 2 - 1] + a[n / 2]) / 2;
-}
-
-// runs: [{ use, label, ec150: {kind,val}, ec200: {kind,val}, call: 'pos'|'neg' }]; cv75: parsed value
-function combineHCLAT(runs, cv75, opts){
-  const notes = [], errors = [];
-  const inc = runs.filter(r => r.use);
-  const n = inc.length;
-  if (n === 0) return { errors: ['Tick at least one run.'], notes: notes };
-  inc.forEach(r => { if (r.call === '') errors.push(r.label + ': choose Positive or Negative for this run.'); });
-  inc.forEach(r => { if (r.ec150.kind === 'bad') errors.push(r.label + ': CD86 EC150 is not a number.'); if (r.ec200.kind === 'bad') errors.push(r.label + ': CD54 EC200 is not a number.'); });
-  if (cv75.kind === 'bad') errors.push('CV75 is not a number.');
-  if (errors.length) return { errors: errors, notes: notes };
-
-  const pos = inc.filter(r => r.call === 'pos');
-  let overall;
-  if (n === 1){ overall = pos.length ? 'pos' : 'neg'; notes.push('Only one run: TG 442E expects at least two independent runs.'); }
-  else if (n === 2){ overall = pos.length === 2 ? 'pos' : (pos.length === 0 ? 'neg' : 'discordant'); }
-  else {
-    overall = pos.length * 3 >= n * 2 ? 'pos' : 'neg';
-    if (n > 3) notes.push('TG 442E describes 2 or 3 runs; used a 2-of-3 style majority for ' + n + ' runs.');
-  }
-  if (overall === 'discordant') return { overall: overall, errors: ['The two runs disagree (one positive, one negative). TG 442E calls for a third independent run before an overall result can be given.'], notes: notes };
-
-  const cd = !!(opts && opts.countDefaults);
-  if (inc.some(r => (r.ec150.kind === 'num' && r.ec150.lt) || (r.ec200.kind === 'num' && r.ec200.lt))) notes.push('A "<" value was used as its number; the true value is lower.');
-  const c86 = combineParam(inc, r => r.ec150, HCLAT_DEFAULT, 'CD86 EC150', 'µg/mL', cd, notes);
-  const c54 = combineParam(inc, r => r.ec200, HCLAT_DEFAULT, 'CD54 EC200', 'µg/mL', cd, notes);
-
-  let cv, cvWhy;
-  if (cv75.kind === 'num'){ cv = cv75.val; cvWhy = 'as reported' + (cv75.lt ? ' (a "<" value used as its number)' : ''); }
-  else { cv = HCLAT_DEFAULT; cvWhy = 'not determined, so the ESM3 default ' + HCLAT_DEFAULT + ' µg/mL'; }
-  return { overall: overall, rating: overall === 'pos' ? 1 : 0, cd86: c86.v, cd86Why: c86.why, cd54: c54.v, cd54Why: c54.why, cv75: cv, cv75Why: cvWhy, notes: notes, errors: errors };
-}
-
+// ---------- h-CLAT dialog ----------
 (function(){
   const dlg = document.getElementById('combineH');
   const out = document.getElementById('combineHOut');
   const applyBtn = document.getElementById('combineHApply');
   const cvInput = document.getElementById('hCv75');
-  const rows = Array.from(dlg.querySelectorAll('tbody tr'));
   let last = null;
-  const fmt4 = v => Number(Number(v).toPrecision(5));
-
-  function readRuns(){
-    return rows.map(tr => ({
-      use: tr.querySelector('.hInc').checked,
-      label: tr.querySelector('.hLbl').value || 'run',
-      ec150: parseRunValue(tr.querySelector('.hEc150').value),
-      ec200: parseRunValue(tr.querySelector('.hEc200').value),
-      call: tr.querySelector('.hCall').value,
-      empty: tr.querySelector('.hEc150').value.trim() === '' && tr.querySelector('.hEc200').value.trim() === '',
-    })).filter(r => !r.empty || r.call !== '');
-  }
+  const ui = buildStudyUI({
+    hostId: 'hStudies', addBtnId: 'hAddStudy', minWidth: 600,
+    cols: [{ cls: 'hEc150', key: 'ec150', th: 'CD86 EC150', ph: 'CD86, e.g. 250 or ND', w: 118 },
+           { cls: 'hEc200', key: 'ec200', th: 'CD54 EC200', ph: 'CD54, e.g. 453.5 or ND', w: 126 }],
+    onChange: ()=> refresh(),
+  });
   function refresh(){
-    const runs = readRuns();
+    const studies = ui.read();
     last = null; applyBtn.disabled = true;
-    if (!runs.length){ out.textContent = 'Enter at least one run.'; return; }
-    const r = combineHCLAT(runs, parseRunValue(cvInput.value), { countDefaults: document.getElementById('hCountDef').checked });
+    const opts = { countDefaults: document.getElementById('hCountDef').checked, posOnly: document.getElementById('hPosOnly').checked, nested: document.getElementById('hNested').checked };
+    const r = combineHCLAT(studies, parseRunValue(cvInput.value), opts);
     const parts = [];
-    if (r.errors && r.errors.length) parts.push('<div style="color:var(--bad)"><b>' + r.errors.map(esc).join(' ') + '</b></div>');
+    if (r.errors && r.errors.length){
+      const soft = r.errors.length === 1 && r.errors[0] === 'Enter at least one run.';
+      parts.push(soft ? '<div class="muted">' + esc(r.errors[0]) + '</div>'
+                      : '<div style="color:var(--bad)"><b>' + r.errors.map(esc).join(' ') + '</b></div>');
+    }
     if (r.cd86 != null){
       parts.push('<div><b>Overall call:</b> ' + (r.rating === 1 ? 'Positive (rating 1)' : 'Negative (rating 0)') + '</div>');
-      parts.push('<div><b>CD86 EC150 = ' + fmt4(r.cd86) + ' µg/mL</b> &mdash; ' + esc(r.cd86Why) + '</div>');
-      parts.push('<div><b>CD54 EC200 = ' + fmt4(r.cd54) + ' µg/mL</b> &mdash; ' + esc(r.cd54Why) + '</div>');
-      parts.push('<div><b>CV75 = ' + fmt4(r.cv75) + ' µg/mL</b> &mdash; ' + esc(r.cv75Why) + '</div>');
+      parts.push('<div><b>CD86 EC150 = ' + fmtNum(r.cd86) + ' µg/mL</b> &mdash; ' + esc(r.cd86Why) + '</div>');
+      parts.push('<div><b>CD54 EC200 = ' + fmtNum(r.cd54) + ' µg/mL</b> &mdash; ' + esc(r.cd54Why) + '</div>');
+      parts.push('<div><b>CV75 = ' + fmtNum(r.cv75) + ' µg/mL</b> &mdash; ' + esc(r.cv75Why) + '</div>');
       last = r; applyBtn.disabled = false;
     }
     (r.notes || []).forEach(nt => parts.push('<div style="color:var(--warn)">' + esc(nt) + '</div>'));
     out.innerHTML = parts.join('');
   }
-  function open(){ dlg.classList.remove('hidden'); refresh(); }
   function close(){ dlg.classList.add('hidden'); }
-  document.getElementById('btnCombineH').onclick = open;
+  document.getElementById('btnCombineH').onclick = ()=>{ dlg.classList.remove('hidden'); refresh(); };
   document.getElementById('combineHCancel').onclick = close;
   dlg.addEventListener('click', e=>{ if (e.target === dlg) close(); });
   document.addEventListener('keydown', e=>{ if (e.key === 'Escape') close(); });
@@ -994,11 +1169,23 @@ function combineHCLAT(runs, cv75, opts){
   dlg.addEventListener('change', refresh);
   applyBtn.onclick = ()=>{
     if (!last) return;
-    setVal('cd86', fmt4(last.cd86)); setVal('cd54', fmt4(last.cd54)); setVal('cv75', fmt4(last.cv75));
+    provWriting = true;
+    setVal('cd86', fmtNum(last.cd86)); setVal('cd54', fmtNum(last.cd54)); setVal('cv75', fmtNum(last.cv75));
     document.getElementById('hclatRating').value = String(last.rating);
+    COMBINE_PROV.cd86 = last.cd86Prov; COMBINE_PROV.cd54 = last.cd54Prov;
+    provWriting = false;
     close(); update();
   };
 })();
+
+// A hand-typed value replaces whatever the combine dialog recorded, so drop the provenance.
+['ec15', 'ic50'].forEach(id => document.getElementById(id).addEventListener('input', ()=> clearProv([id])));
+['cd86', 'cd54'].forEach(id => document.getElementById(id).addEventListener('input', ()=> clearProv([id])));
+
+// MW default for substances of unknown molecular weight (TG 497 para 106).
+document.getElementById('btnMwDefault').onclick = ()=>{
+  setVal('mw', 200); mwSource = 'TG 497 para 106 default (unknown MW)'; update();
+};
 
 // Show / hide the long explanatory notes under the input boxes (remembered in this browser)
 (function(){
