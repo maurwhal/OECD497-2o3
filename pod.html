@@ -121,9 +121,8 @@
   <div class="card" style="background:var(--warnbg);border-color:var(--warnbd)">
     <h2 style="margin-bottom:8px">Before you enter values</h2>
     <div class="small" style="line-height:1.6">
-      <p style="margin:0 0 8px 0"><b>1. Mixed positive and negative results.</b> Per <a href="https://doi.org/10.1787/b92879a4-en" target="_blank" rel="noopener noreferrer">OECD TG 497 (adopted 2 July 2026)</a>, para 108: multiple results for one assay are first assessed for validity against the criteria in the KE-based test guidelines, then the geometric mean of the individual parameters from the multiple valid and concordant tests is used. Where positive and negative results are both available, the geometric mean of the data from the positive tests is used. Para 108 does not define what counts as a single test result, and defers validity to TG 442D and TG 442E, so take the grain from those guidelines and record what you used. The combine dialog applies the positives-only rule for you and states it in the output. If you type a value straight into a field instead, make sure the negative results were excluded first.</p>
-      <p style="margin:0 0 8px 0"><b>2. Unknown molecular weight.</b> Per the same guideline, para 106: in cases where the molecular weight is unknown (mixtures and multi-constituent substances of unknown or variable composition, complex reaction products or biological materials), a default molecular weight of 200 g/mol can be used. Use the "Use 200 g/mol" button above, or enter the KeratinoSens values in µg/mL instead.</p>
-      <p style="margin:0"><b>3. Check which mean your report gives.</b> Lab reports often print the <i>arithmetic</i> mean of replicate runs. The regression DA needs the <i>geometric</i> mean. Do not paste a reported average into these fields without checking which one it is. Enter the individual runs through the <span class="geo-swatch"></span> green <b>Combine multiple results</b> buttons instead, which take the geometric mean the way the guideline asks, handle multiple studies, and record what went into the value.</p>
+      <p style="margin:0 0 8px 0"><b>1. Mixed positive and negative results.</b> Per <a href="https://doi.org/10.1787/b92879a4-en" target="_blank" rel="noopener noreferrer">OECD TG 497 (adopted 2 July 2026)</a>, para 108: multiple results for one assay are first assessed for validity against the criteria in the KE-based test guidelines, then the geometric mean of the individual parameters from the multiple valid and concordant tests is used. Where positive and negative results are both available, the geometric mean of the data from the positive tests is used. Para 108 does not define what counts as a single test result, and defers validity to TG 442D and TG 442E, so take the grain from those guidelines and record what you used. Enter the individual results through the <span class="geo-swatch"></span> green <b>Combine multiple results</b> buttons, which take the geometric mean, apply the positives-only rule, handle more than one study, and record in the log what went into the value. If you type a value straight into a field instead, make sure it is a geometric mean and that the negative results were excluded first.</p>
+      <p style="margin:0"><b>2. Unknown molecular weight.</b> Per the same guideline, para 106: in cases where the molecular weight is unknown (mixtures and multi-constituent substances of unknown or variable composition, complex reaction products or biological materials), a default molecular weight of 200 g/mol can be used. Use the "Use 200 g/mol" button above, or enter the KeratinoSens values in µg/mL instead.</p>
     </div>
   </div>
 
@@ -843,7 +842,7 @@ function para108Runs(runs, posOnly, notes, scope){
   const neg = runs.filter(r => r.call === 'neg');
   if (!pos.length || !neg.length) return runs;
   if (posOnly){
-    notes.push(scope + ': positive and negative runs are both present, so the ' + neg.length + ' negative run(s) are left out of the mean (TG 497 para 108).');
+    notes.push(scope + ': positive and negative results are both present, so the ' + neg.length + ' negative result(s) are left out of the mean (TG 497 para 108).');
     return pos;
   }
   notes.push(scope + ': TG 497 para 108 asks for the positive tests only when positive and negative results are both present. That rule is switched off, so every run is included — record this as a deviation.');
@@ -913,7 +912,7 @@ function combineNested(studies, getter, def, name, unit, opts, notes){
   const posS = per.filter(s => s.anyPos), negS = per.filter(s => !s.anyPos);
   if (posS.length && negS.length){
     if (opts.posOnly){
-      notes.push(name + ': ' + negS.length + ' study/studies with no positive run left out of the across-study mean (TG 497 para 108).');
+      notes.push(name + ': ' + negS.length + ' study/studies with no positive result left out of the across-study mean. Para 108 gives the positives-only rule but does not speak to study-level grouping, so this is an interpretation — record it.');
       use = posS;
     } else {
       notes.push(name + ': studies disagree and the para 108 positives-only rule is switched off, so every study is included — record this as a deviation.');
@@ -941,7 +940,7 @@ function overallCall(studies, tg, notes){
   const bad = calls.filter(c => c.call === 'discordant');
   if (bad.length) return { overall: 'discordant', errors: [bad.map(c => c.label).join(', ') + ': the two runs disagree (one positive, one negative). ' + tg + ' calls for a third independent run before an overall result can be given.'] };
   const pos = calls.filter(c => c.call === 'pos');
-  if (calls.length > 1 && pos.length && pos.length < calls.length) notes.push('Studies disagree (' + pos.length + ' of ' + calls.length + ' positive). The material is rated positive, and para 108 means only the positive studies feed the values.');
+  if (calls.length > 1 && pos.length && pos.length < calls.length) notes.push('Studies disagree (' + pos.length + ' of ' + calls.length + ' positive). The material is rated positive here, and only the positive studies feed the values. Para 108 does not address disagreement between studies, so both of those are interpretations — record them.');
   return { overall: pos.length ? 'pos' : 'neg', errors: [] };
 }
 
